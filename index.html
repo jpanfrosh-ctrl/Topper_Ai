@@ -25,6 +25,7 @@ if(!q) return;
 let chat=document.getElementById('chat');
 chat.innerHTML+=`<div class="user">${q}</div>`;
 document.getElementById('q').value='';
+chat.innerHTML+=`<div class="ai" id="loading">Soch raha hu...</div>`;
 let key=curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent" \
   -H 'Content-Type: application/json' \
   -H 'X-goog-api-key: AQ.Ab8RN6IyF4s333nS3j-sZZGr6PRZkSvov0rFfqngYXXbWRKEtg' \
@@ -40,11 +41,15 @@ let key=curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-fla
       }
     ]
   }'
-let url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`;
+let url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`;
+try{
 let res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:"Tu ek Class 10 ka teacher hai. Hindi + English mix me, easy tarike se jawab de. Sawal: "+q}]}]})});
 let data=await res.json();
+document.getElementById('loading').remove();
+if(data.error){chat.innerHTML+=`<div class="ai">Error: ${data.error.message} - Key dobara check karo</div>`;return;}
 let ans=data.candidates[0].content.parts[0].text;
 chat.innerHTML+=`<div class="ai">${ans}</div>`;
+}catch(e){document.getElementById('loading').remove();chat.innerHTML+=`<div class="ai">Net ya Key me problem hai. Net on karke fir try karo.</div>`;}
 chat.scrollTop=chat.scrollHeight;
 }
 </script>
